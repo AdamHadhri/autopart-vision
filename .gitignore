@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.yolo_config/
+data/real_cars/
+data/synthetic_cars/
+checkpoints/*.pth
+frontend/node_modules/
+frontend/dist/
+.ipynb_checkpoints/
