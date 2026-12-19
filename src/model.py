@@ -80,8 +80,10 @@ class AutoPartONNXWrapper(nn.Module):
         self.head_names = list(mtl_model.head_names)
 
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, ...]:
-        out = self.mtl_model(x)
-        return tuple(out[name] for name in self.head_names)
+        feat_map = self.mtl_model.features(x)
+        pooled = torch.flatten(self.mtl_model.avgpool(feat_map), 1)
+        logits = tuple(self.mtl_model.heads[name](pooled) for name in self.head_names)
+        return logits + (feat_map,)
 
 
 class UncertaintyWeightedMTLLoss(nn.Module):

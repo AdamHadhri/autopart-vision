@@ -75,11 +75,19 @@ def export_and_benchmark(
             dummy_cpu,
             str(onnx_out),
             input_names=["image"],
-            output_names=list(wrapper.head_names),
+            output_names=list(wrapper.head_names) + ["feat_map"],
             dynamic_axes={"image": {0: "batch"}},
             opset_version=17,
             dynamo=False,
         )
+        # Save linear head weights for pure-NumPy CAM heatmaps in ONNX Runtime
+        head_weights = {
+            name: model.heads[name][1].weight.detach().cpu().numpy().astype(np.float32)
+            for name in wrapper.head_names
+        }
+        weights_path = onnx_out.with_name("head_weights.npz")
+        np.savez_compressed(weights_path, **head_weights)
+        results["head_weights_path"] = str(weights_path)
         results["onnx_path"] = str(onnx_out)
         results["onnx_size_mb"] = round(onnx_out.stat().st_size / (1024 * 1024), 2)
 
